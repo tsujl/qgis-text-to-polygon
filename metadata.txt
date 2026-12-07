@@ -1,0 +1,11 @@
+[general]
+name=Text to Polygon
+version=0.1.0
+qgisMinimumVersion=3.44
+qgisMaximumVersion=4.99
+description=Place editable font outlines on the map with a click or coordinates.
+about=Create polygon features from installed fonts with metre-based height, alignment, rotation, and a map preview.
+author=Text to Polygon contributors
+email=
+category=Vector
+experimental=True
