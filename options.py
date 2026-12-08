@@ -1,3 +1,8 @@
+from pathlib import Path
+
+
+ICON_PATH = str(Path(__file__).with_name("icon.png"))
+
 ANCHORS = (
     "Top left", "Top centre", "Top right",
     "Middle left", "Centre", "Middle right",

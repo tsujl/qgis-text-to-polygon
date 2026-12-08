@@ -1,5 +1,5 @@
 from qgis.PyQt.QtCore import QMetaType
-from qgis.PyQt.QtGui import QFont
+from qgis.PyQt.QtGui import QFont, QIcon
 from qgis.core import (
     QgsCsException, QgsFeature, QgsFeatureSink, QgsField, QgsFields,
     QgsProcessingAlgorithm, QgsProcessingException, QgsProcessingParameterEnum,
@@ -9,7 +9,7 @@ from qgis.core import (
 )
 
 from .geometry import font_outline, place_outline
-from .options import ANCHORS, CENTRE, METRES_PER_UNIT
+from .options import ANCHORS, CENTRE, ICON_PATH, METRES_PER_UNIT
 
 
 class TextPolygonProvider(QgsProcessingProvider):
@@ -18,6 +18,9 @@ class TextPolygonProvider(QgsProcessingProvider):
 
     def name(self):
         return "Text to Polygon"
+
+    def icon(self):
+        return QIcon(ICON_PATH)
 
     def loadAlgorithms(self):
         self.addAlgorithm(TextPolygonAlgorithm())
@@ -29,6 +32,9 @@ class TextPolygonAlgorithm(QgsProcessingAlgorithm):
 
     def displayName(self):
         return "Place text as polygons"
+
+    def icon(self):
+        return QIcon(ICON_PATH)
 
     def shortHelpString(self):
         return (

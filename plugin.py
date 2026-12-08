@@ -1,5 +1,4 @@
 from math import isfinite
-from pathlib import Path
 from random import choice
 
 from qgis.PyQt.QtCore import QMetaType, QTimer, Qt
@@ -15,7 +14,7 @@ from qgis.core import (
 from qgis.gui import QgsDockWidget, QgsMapToolEmitPoint, QgsProjectionSelectionWidget, QgsRubberBand
 
 from .geometry import font_outline, place_outline
-from .options import ANCHORS, CENTRE, GREETINGS, METRES_PER_UNIT
+from .options import ANCHORS, CENTRE, GREETINGS, ICON_PATH, METRES_PER_UNIT
 from .processing import TextPolygonProvider
 
 
@@ -25,11 +24,12 @@ class TextToPolygon:
         self.dock = None
 
     def initGui(self):
-        icon = QIcon(str(Path(__file__).with_name("icon.png")))
+        icon = QIcon(ICON_PATH)
         self.action = QAction(icon, "Text to Polygon", self.iface.mainWindow())
         self.action.triggered.connect(self.open_panel)
         self.iface.addPluginToVectorMenu("Text to Polygon", self.action)
         self.iface.addPluginToMenu("Text to Polygon", self.action)
+        self.iface.addToolBarIcon(self.action)
         self.provider = TextPolygonProvider()
         QgsApplication.processingRegistry().addProvider(self.provider)
 
@@ -47,6 +47,7 @@ class TextToPolygon:
             self.iface.removeDockWidget(self.dock)
             self.dock.deleteLater()
         QgsApplication.processingRegistry().removeProvider(self.provider)
+        self.iface.removeToolBarIcon(self.action)
         self.iface.removePluginMenu("Text to Polygon", self.action)
         self.iface.removePluginVectorMenu("Text to Polygon", self.action)
         self.action.deleteLater()
