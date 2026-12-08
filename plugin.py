@@ -1,7 +1,8 @@
 from math import isfinite
+from pathlib import Path
 
 from qgis.PyQt.QtCore import QMetaType, QTimer, Qt
-from qgis.PyQt.QtGui import QColor
+from qgis.PyQt.QtGui import QColor, QIcon
 from qgis.PyQt.QtWidgets import (
     QAction, QCheckBox, QComboBox, QDoubleSpinBox, QFontComboBox, QFormLayout,
     QHBoxLayout, QLabel, QLineEdit, QPushButton, QTextEdit, QVBoxLayout, QWidget,
@@ -21,7 +22,8 @@ class TextToPolygon:
         self.dock = None
 
     def initGui(self):
-        self.action = QAction("Text to Polygon", self.iface.mainWindow())
+        icon = QIcon(str(Path(__file__).with_name("icon.png")))
+        self.action = QAction(icon, "Text to Polygon", self.iface.mainWindow())
         self.action.triggered.connect(self.open_panel)
         self.iface.addPluginToVectorMenu("Text to Polygon", self.action)
 
