@@ -1,19 +1,25 @@
 # Text to Polygon for QGIS
 
-[English](README.en.md)
+**English** · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-地図上に置いた文字を、QGISで頂点を編集できるポリゴンに変換します。たとえば「仙台」と入力して、高さ100 mの文字を地図上に置けます。
+## Overview
 
-## インストール
+Place text on a QGIS map and turn its outlines into editable polygons. For example, you can place “Sendai” with a height of 100 metres on the ground, then edit the outlines with QGIS’s vertex tool.
 
-[インストール用ZIP](https://github.com/tsujl/qgis-text-to-polygon/raw/refs/heads/main/text_to_polygon.zip)をダウンロードし、QGISの **プラグイン → プラグインの管理とインストール → ZIPからインストール** で開きます。
+## Key features
 
-## 使い方
+- Pick a point on the map or enter coordinates in a CRS of your choice.
+- Choose an installed font, with support for bold, italic and multiple lines.
+- Set the height in metres, choose one of nine anchor points and rotate the text. The blue preview shows where the polygons will go.
 
-1. **ベクタ → Text to Polygon → Text to Polygon** を開き、文字、フォント、高さを設定します。日本語を置くときは、日本語に対応したフォントを選びます。
-2. **Pick on map** を押して地図をクリックします。座標で置く場合は **Coordinate CRS** で座標系を選び、X・Y を入力します。EPSG:4326 では X が経度、Y が緯度です。
-3. 青いプレビューを見て、位置や角度を調整します。**Add polygon** を押すと、一時レイヤー **Text polygons** に追加されます。保存するにはレイヤーを右クリックし、**エクスポート → 地物の保存** で GeoPackage などに書き出します。
+## Installation
 
-高さは、回転前の字形全体を囲む範囲の高さです。複数行なら全行を含み、地図をズームしても地上での大きさは変わりません。**Anchor** でクリック位置に合わせる点を選べます。たとえば **Centre** なら文字全体の中央がクリック位置に来ます。回転角は真東から反時計回りに指定します。
+1. On this repository’s page, choose **Code → Download ZIP**.
+2. In QGIS, go to **Plugins → Manage and Install Plugins → Install from ZIP** and select the downloaded ZIP without extracting it.
+3. Open **Vector → Text to Polygon → Text to Polygon**.
 
-フォントは端末にインストールされているものを使います。変換できるのは輪郭を持つ字形です。経度の境界をまたいで配置する場合は、起点付近を中心とする投影座標系を地図の CRS に設定してください。
+## Usage notes
+
+Enter your text, place it, then click **Add polygon**. QGIS adds the result to a temporary layer called **Text polygons**. To keep it, right-click the layer and choose **Export → Save Features As…**, then save it as a GeoPackage or another vector format.
+
+Height is measured over the visible outlines of all lines before rotation. The ground size stays fixed as you zoom. Positive rotation is counterclockwise from local true east. In EPSG:4326, enter longitude as X and latitude as Y. For text crossing the longitude seam, use a map CRS centred near the placement point.
