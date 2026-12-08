@@ -18,6 +18,10 @@ Coloca texto en el mapa y convierte los contornos de las letras en polígonos ed
 2. En QGIS, abre **Complementos → Administrar e instalar complementos → Instalar a partir de ZIP** y selecciona el archivo descargado sin descomprimirlo.
 3. Abre **Vectorial → Text to Polygon → Text to Polygon**.
 
+También puedes abrir el panel desde **Complementos → Text to Polygon → Text to Polygon**. En la **Caja de herramientas de procesos**, busca **Place text as polygons**.
+
+El anclaje inicial es el centro. Puedes elegir m, km, cm, mm, ft, yd, mi o in como unidad de altura. **Tilt** inclina el texto lateralmente antes de girarlo. Al abrir el panel, el campo vacío muestra un saludo de entre 50 idiomas.
+
 ## Uso y notas
 
 Escribe el texto, colócalo y pulsa **Add polygon**. El resultado se añade a la capa temporal **Text polygons**. Para conservarlo, haz clic derecho en la capa y elige **Exportar → Guardar objetos como…**. Puedes usar GeoPackage u otro formato vectorial.

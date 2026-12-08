@@ -1,5 +1,6 @@
 from math import isfinite
 from pathlib import Path
+from random import choice
 
 from qgis.PyQt.QtCore import QMetaType, QTimer, Qt
 from qgis.PyQt.QtGui import QColor, QIcon
@@ -8,12 +9,14 @@ from qgis.PyQt.QtWidgets import (
     QHBoxLayout, QLabel, QLineEdit, QPushButton, QTextEdit, QVBoxLayout, QWidget,
 )
 from qgis.core import (
-    Qgis, QgsCoordinateTransform, QgsCsException, QgsFeature, QgsField, QgsPointXY,
+    Qgis, QgsApplication, QgsCoordinateTransform, QgsCsException, QgsFeature, QgsField, QgsPointXY,
     QgsProject, QgsVectorLayer,
 )
 from qgis.gui import QgsDockWidget, QgsMapToolEmitPoint, QgsProjectionSelectionWidget, QgsRubberBand
 
 from .geometry import font_outline, place_outline
+from .options import ANCHORS, CENTRE, GREETINGS, METRES_PER_UNIT
+from .processing import TextPolygonProvider
 
 
 class TextToPolygon:
@@ -26,11 +29,15 @@ class TextToPolygon:
         self.action = QAction(icon, "Text to Polygon", self.iface.mainWindow())
         self.action.triggered.connect(self.open_panel)
         self.iface.addPluginToVectorMenu("Text to Polygon", self.action)
+        self.iface.addPluginToMenu("Text to Polygon", self.action)
+        self.provider = TextPolygonProvider()
+        QgsApplication.processingRegistry().addProvider(self.provider)
 
     def open_panel(self):
         if self.dock is None:
             self.dock = PlacementPanel(self.iface)
             self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dock)
+        self.dock.choose_greeting()
         self.dock.show()
         self.dock.raise_()
 
@@ -39,6 +46,8 @@ class TextToPolygon:
             self.dock.dispose()
             self.iface.removeDockWidget(self.dock)
             self.dock.deleteLater()
+        QgsApplication.processingRegistry().removeProvider(self.provider)
+        self.iface.removePluginMenu("Text to Polygon", self.action)
         self.iface.removePluginVectorMenu("Text to Polygon", self.action)
         self.action.deleteLater()
 
@@ -72,7 +81,7 @@ class PlacementPanel(QgsDockWidget):
         layout.addLayout(form)
         self.text = QTextEdit()
         self.text.setAcceptRichText(False)
-        self.text.setPlaceholderText("仙台 / Sendai")
+        self.greeting = None
         self.text.setMaximumHeight(96)
         form.addRow("Text", self.text)
         self.font = QFontComboBox()
@@ -84,22 +93,31 @@ class PlacementPanel(QgsDockWidget):
         style.addWidget(self.italic)
         form.addRow("Style", style)
         self.height = QDoubleSpinBox()
-        self.height.setDecimals(3)
+        self.height.setDecimals(9)
         self.height.setRange(0.001, 1_000_000)
         self.height.setValue(100)
-        self.height.setSuffix(" m")
-        form.addRow("Text height", self.height)
+        self.height_unit = QComboBox()
+        self.height_unit.addItems(METRES_PER_UNIT)
+        self.current_unit = "m"
+        self.height_unit.currentTextChanged.connect(self.change_height_unit)
+        height_row = QHBoxLayout()
+        height_row.addWidget(self.height)
+        height_row.addWidget(self.height_unit)
+        form.addRow("Text height", height_row)
         self.angle = QDoubleSpinBox()
         self.angle.setRange(-360, 360)
         self.angle.setSuffix("°")
         self.angle.setToolTip("Counterclockwise from local east.")
         form.addRow("Rotation", self.angle)
+        self.tilt = QDoubleSpinBox()
+        self.tilt.setRange(-60, 60)
+        self.tilt.setSuffix("°")
+        self.tilt.setToolTip("Horizontal tilt before rotation. Positive angles lean right.")
+        form.addRow("Tilt", self.tilt)
         self.anchor = QComboBox()
-        self.anchor.addItems([
-            "Top left", "Top centre", "Top right", "Middle left", "Centre",
-            "Middle right", "Bottom left", "Bottom centre", "Bottom right",
-        ])
-        self.anchor.setCurrentIndex(6)
+        self.anchor.addItems(ANCHORS)
+        self.anchor.setCurrentIndex(CENTRE)
+        self.anchor.setToolTip("Which part of the text to align with the picked coordinate.")
         form.addRow("Anchor", self.anchor)
         self.crs = QgsProjectionSelectionWidget()
         self.crs.setCrs(self.canvas.mapSettings().destinationCrs())
@@ -124,11 +142,26 @@ class PlacementPanel(QgsDockWidget):
         for signal in (
             self.text.textChanged, self.font.currentFontChanged, self.bold.toggled,
             self.italic.toggled, self.height.valueChanged, self.angle.valueChanged,
-            self.anchor.currentIndexChanged, self.crs.crsChanged, self.x.textChanged,
+            self.tilt.valueChanged, self.anchor.currentIndexChanged, self.crs.crsChanged, self.x.textChanged,
             self.y.textChanged, self.canvas.destinationCrsChanged,
         ):
             signal.connect(self.schedule_preview)
         self.visibilityChanged.connect(self.visibility_changed)
+
+    def choose_greeting(self):
+        self.greeting = choice([greeting for greeting in GREETINGS if greeting != self.greeting])
+        self.text.setPlaceholderText(self.greeting)
+
+    def change_height_unit(self, unit):
+        height_metres = self.height_metres()
+        self.current_unit = unit
+        metres_per_unit = METRES_PER_UNIT[unit]
+        self.height.setRange(0.001 / metres_per_unit, 1_000_000 / metres_per_unit)
+        self.height.setValue(height_metres / metres_per_unit)
+        self.schedule_preview()
+
+    def height_metres(self):
+        return self.height.value() * METRES_PER_UNIT[self.current_unit]
 
     def toggle_picker(self, active):
         if active:
@@ -190,7 +223,8 @@ class PlacementPanel(QgsDockWidget):
             self.shape_key = key
         return place_outline(
             self.outline, QgsPointXY(x, y), self.crs.crs(), target_crs,
-            self.height.value(), self.angle.value(), self.anchor.currentIndex(),
+            self.height_metres(), self.angle.value(), self.anchor.currentIndex(),
+            tilt=self.tilt.value(),
         )
 
     def refresh_preview(self):
@@ -224,6 +258,7 @@ class PlacementPanel(QgsDockWidget):
                     QgsField("anchor", QMetaType.Type.QString),
                     QgsField("bold", QMetaType.Type.Bool),
                     QgsField("italic", QMetaType.Type.Bool),
+                    QgsField("tilt", QMetaType.Type.Double),
                 ]):
                     raise ValueError("Could not create the text layer fields.")
                 layer.updateFields()
@@ -231,8 +266,8 @@ class PlacementPanel(QgsDockWidget):
             feature.setGeometry(geometry)
             feature.setAttributes([
                 self.text.toPlainText(), self.font.currentFont().family(),
-                self.height.value(), self.angle.value(), self.anchor.currentText(),
-                self.bold.isChecked(), self.italic.isChecked(),
+                self.height_metres(), self.angle.value(), self.anchor.currentText(),
+                self.bold.isChecked(), self.italic.isChecked(), self.tilt.value(),
             ])
             if layer.isEditable():
                 layer.beginEditCommand("Add text polygon")

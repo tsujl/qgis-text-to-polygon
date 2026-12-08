@@ -18,6 +18,10 @@ Place text on a QGIS map and turn its outlines into editable polygons. For examp
 2. In QGIS, go to **Plugins → Manage and Install Plugins → Install from ZIP** and select the downloaded ZIP without extracting it.
 3. Open **Vector → Text to Polygon → Text to Polygon**.
 
+The panel is also available from **Plugins → Text to Polygon → Text to Polygon**. For a standalone operation with a file or temporary output, use **Processing Toolbox → Text to Polygon → Place text as polygons**.
+
+The default anchor is **Centre**. Height accepts m, km, cm, mm, ft, yd, mi and in. **Tilt** leans the outlines sideways before rotation. The empty text field shows a different greeting from a set of 50 each time you open the panel.
+
 ## Usage notes
 
 Enter your text, place it, then click **Add polygon**. QGIS adds the result to a temporary layer called **Text polygons**. To keep it, right-click the layer and choose **Export → Save Features As…**, then save it as a GeoPackage or another vector format.

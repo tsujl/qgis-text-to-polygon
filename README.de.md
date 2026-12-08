@@ -18,6 +18,10 @@ Platzieren Sie Text auf der Karte und wandeln Sie die Buchstabenumrisse in bearb
 2. Öffnen Sie in QGIS **Erweiterungen → Erweiterungen verwalten und installieren → Aus ZIP installieren**. Wählen Sie die heruntergeladene ZIP-Datei, ohne sie zu entpacken.
 3. Öffnen Sie **Vektor → Text to Polygon → Text to Polygon**.
 
+Das Bedienfeld ist auch unter **Erweiterungen → Text to Polygon → Text to Polygon** verfügbar. Suchen Sie in der **Verarbeitungswerkzeugkiste** nach **Place text as polygons**.
+
+Der Standardanker ist die Mitte. Die Höhe kann in m, km, cm, mm, ft, yd, mi oder in angegeben werden. **Tilt** neigt die Schrift vor dem Drehen seitlich. Beim Öffnen zeigt das leere Textfeld eine Begrüßung aus 50 Sprachen.
+
 ## Anwendung und Hinweise
 
 Geben Sie den Text ein, platzieren Sie ihn und klicken Sie auf **Add polygon**. Das Ergebnis erscheint im temporären Layer **Text polygons**. Um es zu behalten, klicken Sie mit der rechten Maustaste auf den Layer und wählen Sie **Exportieren → Objekte speichern als…**. Speichern Sie die Daten als GeoPackage oder in einem anderen Vektorformat.

@@ -1,4 +1,4 @@
-from math import cos, isfinite, radians, sin
+from math import cos, isfinite, radians, sin, tan
 
 from qgis.PyQt.QtCore import QPointF, Qt
 from qgis.PyQt.QtGui import QFont, QFontMetricsF, QPainterPath
@@ -48,13 +48,21 @@ def font_outline(text, font):
     return outline
 
 
-def place_outline(outline, origin, source_crs, target_crs, height, angle, anchor):
-    project = QgsProject.instance()
+def place_outline(outline, origin, source_crs, target_crs, height, angle, anchor,
+                  tilt=0, transform_context=None):
+    if not isfinite(height) or height <= 0:
+        raise ValueError("Text height must be positive.")
+    if not isfinite(angle) or not -60 <= tilt <= 60:
+        raise ValueError("Enter a finite rotation and a tilt between −60° and 60°.")
+    if not source_crs.isValid() or not target_crs.isValid():
+        raise ValueError("Select a valid coordinate system.")
+    if transform_context is None:
+        transform_context = QgsProject.instance().transformContext()
     wgs84 = QgsCoordinateReferenceSystem("EPSG:4326")
     if source_crs.isGeographic() and not (-180 <= origin.x() <= 180 and
                                           -90 <= origin.y() <= 90):
         raise ValueError("Enter longitude between −180 and 180 and latitude between −90 and 90.")
-    lon_lat = QgsCoordinateTransform(source_crs, wgs84, project).transform(origin)
+    lon_lat = QgsCoordinateTransform(source_crs, wgs84, transform_context).transform(origin)
     if not all(isfinite(value) for value in (lon_lat.x(), lon_lat.y())):
         raise ValueError("The origin is outside the coordinate system.")
     local_crs = QgsCoordinateReferenceSystem()
@@ -71,6 +79,8 @@ def place_outline(outline, origin, source_crs, target_crs, height, angle, anchor
     scale = height / bounds.height()
     cosine, sine = cos(radians(angle)), sin(radians(angle))
 
+    shear = tan(radians(tilt))
+
     polygons = []
     for polygon in outline.asMultiPolygon():
         rings = []
@@ -79,11 +89,12 @@ def place_outline(outline, origin, source_crs, target_crs, height, angle, anchor
             for point in ring:
                 x = (point.x() - x0) * scale
                 y = (point.y() - y0) * scale
+                x += y * shear
                 points.append(QgsPointXY(x * cosine - y * sine, x * sine + y * cosine))
             rings.append(points)
         polygons.append(rings)
     geometry = QgsGeometry.fromMultiPolygonXY(polygons)
-    geometry.transform(QgsCoordinateTransform(local_crs, target_crs, project))
+    geometry.transform(QgsCoordinateTransform(local_crs, target_crs, transform_context))
     if target_crs.isGeographic() and geometry.boundingBox().width() >= 180:
         raise ValueError("The text crosses the longitude seam. Use a projected map CRS centered near the origin.")
     if geometry.isEmpty() or not geometry.isGeosValid():
