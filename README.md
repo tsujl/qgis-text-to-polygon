@@ -22,7 +22,7 @@ The panel is also available from **Plugins → Text to Polygon → Text to Polyg
 
 The default anchor is **Center**. Height accepts m, km, cm, mm, ft, yd, mi and in. **Tilt** leans the outlines sideways before rotation. The empty text field shows a different greeting from a set of 50 each time you open the panel.
 
-The interface follows the QGIS language setting. Japanese is available, with US English as the fallback.
+The interface follows the QGIS language setting. The interface is available in US English, Japanese, Spanish, French, and German. Other settings fall back to US English.
 
 ## Usage notes
 
