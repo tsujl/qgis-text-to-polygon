@@ -1,5 +1,5 @@
 from math import isfinite
-from random import choice
+from secrets import choice
 
 from qgis.PyQt.QtCore import QMetaType, QTimer, Qt
 from qgis.PyQt.QtGui import QColor, QIcon
