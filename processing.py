@@ -53,15 +53,15 @@ class TextPolygonAlgorithm(QgsProcessingAlgorithm):
         self.addParameter(QgsProcessingParameterPoint("POINT", tr("Placement point")))
         self.addParameter(QgsProcessingParameterString("FONT", tr("Font family"), optional=True))
         self.addParameter(QgsProcessingParameterNumber(
-            "HEIGHT", tr("Text height"), QgsProcessingParameterNumber.Double, 100, minValue=0
+            "HEIGHT", tr("Text height"), QgsProcessingParameterNumber.Type.Double, 100, minValue=0
         ))
         self.addParameter(QgsProcessingParameterEnum("UNIT", tr("Height unit"), list(METRES_PER_UNIT), defaultValue=0))
         self.addParameter(QgsProcessingParameterEnum("ANCHOR", tr("Anchor"), [tr(anchor) for anchor in ANCHORS], defaultValue=CENTRE))
         self.addParameter(QgsProcessingParameterNumber(
-            "ROTATION", tr("Rotation (degrees)"), QgsProcessingParameterNumber.Double, 0, minValue=-360, maxValue=360
+            "ROTATION", tr("Rotation (degrees)"), QgsProcessingParameterNumber.Type.Double, 0, minValue=-360, maxValue=360
         ))
         self.addParameter(QgsProcessingParameterNumber(
-            "TILT", tr("Tilt (degrees)"), QgsProcessingParameterNumber.Double, 0, minValue=-60, maxValue=60
+            "TILT", tr("Tilt (degrees)"), QgsProcessingParameterNumber.Type.Double, 0, minValue=-60, maxValue=60
         ))
         self.addParameter(QgsProcessingParameterFeatureSink("OUTPUT", tr("Text polygons")))
 
@@ -91,7 +91,7 @@ class TextPolygonAlgorithm(QgsProcessingAlgorithm):
         fields.append(QgsField("tilt", QMetaType.Type.Double))
         fields.append(QgsField("anchor", QMetaType.Type.QString))
         sink, destination = self.parameterAsSink(
-            parameters, "OUTPUT", context, fields, QgsWkbTypes.MultiPolygon, crs
+            parameters, "OUTPUT", context, fields, QgsWkbTypes.Type.MultiPolygon, crs
         )
         if sink is None:
             raise QgsProcessingException(self.invalidSinkError(parameters, "OUTPUT"))
@@ -99,7 +99,7 @@ class TextPolygonAlgorithm(QgsProcessingAlgorithm):
         feature = QgsFeature(fields)
         feature.setGeometry(geometry)
         feature.setAttributes([text, height, angle, tilt, ANCHORS[anchor]])
-        if not sink.addFeature(feature, QgsFeatureSink.FastInsert):
+        if not sink.addFeature(feature, QgsFeatureSink.Flag.FastInsert):
             raise QgsProcessingException(self.writeFeatureError(sink, parameters, "OUTPUT"))
         sink.finalize()
         return {"OUTPUT": destination}
