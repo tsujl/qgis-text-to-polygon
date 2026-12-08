@@ -14,6 +14,7 @@ from qgis.core import (
 from qgis.gui import QgsDockWidget, QgsMapToolEmitPoint, QgsProjectionSelectionWidget, QgsRubberBand
 
 from .geometry import font_outline, place_outline
+from .i18n import tr
 from .options import ANCHORS, CENTRE, GREETINGS, ICON_PATH, METRES_PER_UNIT, default_font
 from .processing import TextPolygonProvider
 
@@ -25,10 +26,11 @@ class TextToPolygon:
 
     def initGui(self):
         icon = QIcon(ICON_PATH)
-        self.action = QAction(icon, "Text to Polygon", self.iface.mainWindow())
+        self.menu_name = tr("Text to Polygon")
+        self.action = QAction(icon, self.menu_name, self.iface.mainWindow())
         self.action.triggered.connect(self.open_panel)
-        self.iface.addPluginToVectorMenu("Text to Polygon", self.action)
-        self.iface.addPluginToMenu("Text to Polygon", self.action)
+        self.iface.addPluginToVectorMenu(self.menu_name, self.action)
+        self.iface.addPluginToMenu(self.menu_name, self.action)
         self.iface.addToolBarIcon(self.action)
         self.provider = TextPolygonProvider()
         QgsApplication.processingRegistry().addProvider(self.provider)
@@ -48,14 +50,14 @@ class TextToPolygon:
             self.dock.deleteLater()
         QgsApplication.processingRegistry().removeProvider(self.provider)
         self.iface.removeToolBarIcon(self.action)
-        self.iface.removePluginMenu("Text to Polygon", self.action)
-        self.iface.removePluginVectorMenu("Text to Polygon", self.action)
+        self.iface.removePluginMenu(self.menu_name, self.action)
+        self.iface.removePluginVectorMenu(self.menu_name, self.action)
         self.action.deleteLater()
 
 
 class PlacementPanel(QgsDockWidget):
     def __init__(self, iface):
-        super().__init__("Text to Polygon", iface.mainWindow())
+        super().__init__(tr("Text to Polygon"), iface.mainWindow())
         self.setObjectName("TextToPolygonPlacement")
         self.canvas = iface.mapCanvas()
         self.project = QgsProject.instance()
@@ -84,16 +86,16 @@ class PlacementPanel(QgsDockWidget):
         self.text.setAcceptRichText(False)
         self.greeting = None
         self.text.setMaximumHeight(96)
-        form.addRow("Text", self.text)
+        form.addRow(tr("Text"), self.text)
         self.font = QFontComboBox()
         self.font.setCurrentFont(default_font())
-        form.addRow("Font", self.font)
-        self.bold = QCheckBox("Bold")
-        self.italic = QCheckBox("Italic")
+        form.addRow(tr("Font"), self.font)
+        self.bold = QCheckBox(tr("Bold"))
+        self.italic = QCheckBox(tr("Italic"))
         style = QHBoxLayout()
         style.addWidget(self.bold)
         style.addWidget(self.italic)
-        form.addRow("Style", style)
+        form.addRow(tr("Style"), style)
         self.height = QDoubleSpinBox()
         self.height.setDecimals(9)
         self.height.setRange(0.001, 1_000_000)
@@ -105,38 +107,38 @@ class PlacementPanel(QgsDockWidget):
         height_row = QHBoxLayout()
         height_row.addWidget(self.height)
         height_row.addWidget(self.height_unit)
-        form.addRow("Text height", height_row)
+        form.addRow(tr("Text height"), height_row)
         self.angle = QDoubleSpinBox()
         self.angle.setRange(-360, 360)
         self.angle.setSuffix("°")
-        self.angle.setToolTip("Counterclockwise from local east.")
-        form.addRow("Rotation", self.angle)
+        self.angle.setToolTip(tr("Counterclockwise from local east."))
+        form.addRow(tr("Rotation"), self.angle)
         self.tilt = QDoubleSpinBox()
         self.tilt.setRange(-60, 60)
         self.tilt.setSuffix("°")
-        self.tilt.setToolTip("Horizontal tilt before rotation. Positive angles lean right.")
-        form.addRow("Tilt", self.tilt)
+        self.tilt.setToolTip(tr("Horizontal tilt before rotation. Positive angles lean right."))
+        form.addRow(tr("Tilt"), self.tilt)
         self.anchor = QComboBox()
-        self.anchor.addItems(ANCHORS)
+        self.anchor.addItems([tr(anchor) for anchor in ANCHORS])
         self.anchor.setCurrentIndex(CENTRE)
-        self.anchor.setToolTip("Which part of the text to align with the picked coordinate.")
-        form.addRow("Anchor", self.anchor)
+        self.anchor.setToolTip(tr("Which part of the text to align with the picked coordinate."))
+        form.addRow(tr("Anchor"), self.anchor)
         self.crs = QgsProjectionSelectionWidget()
         self.crs.setCrs(self.canvas.mapSettings().destinationCrs())
-        form.addRow("Coordinate CRS", self.crs)
+        form.addRow(tr("Coordinate CRS"), self.crs)
         self.x = QLineEdit()
         self.y = QLineEdit()
-        form.addRow("X / longitude", self.x)
-        form.addRow("Y / latitude", self.y)
-        self.pick = QPushButton("Pick on map")
+        form.addRow(tr("X / longitude"), self.x)
+        form.addRow(tr("Y / latitude"), self.y)
+        self.pick = QPushButton(tr("Pick on map"))
         self.pick.setCheckable(True)
         self.pick.clicked.connect(self.toggle_picker)
         layout.addWidget(self.pick)
-        self.add_button = QPushButton("Add polygon")
+        self.add_button = QPushButton(tr("Add polygon"))
         self.add_button.setEnabled(False)
         self.add_button.clicked.connect(self.add_polygon)
         layout.addWidget(self.add_button)
-        self.status = QLabel("Enter text and pick an anchor, or enter X and Y.")
+        self.status = QLabel(tr("Enter text and pick an anchor, or enter X and Y."))
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
         layout.addStretch()
@@ -209,13 +211,13 @@ class PlacementPanel(QgsDockWidget):
     def geometry(self, target_crs):
         text = self.text.toPlainText()
         if not text.strip() or not self.x.text().strip() or not self.y.text().strip():
-            raise ValueError("Enter text and pick an anchor, or enter X and Y.")
+            raise ValueError(tr("Enter text and pick an anchor, or enter X and Y."))
         try:
             x, y = (float(box.text()) for box in (self.x, self.y))
         except ValueError:
-            raise ValueError("Enter numeric X and Y coordinates.") from None
+            raise ValueError(tr("Enter numeric X and Y coordinates.")) from None
         if not all(isfinite(value) for value in (x, y)) or not self.crs.crs().isValid():
-            raise ValueError("Enter finite coordinates and select a valid coordinate CRS.")
+            raise ValueError(tr("Enter finite coordinates and select a valid coordinate CRS."))
         font = self.font.currentFont()
         font.setBold(self.bold.isChecked())
         font.setItalic(self.italic.isChecked())
@@ -239,7 +241,7 @@ class PlacementPanel(QgsDockWidget):
             return
         self.preview.setToGeometry(geometry, None)
         self.add_button.setEnabled(True)
-        self.status.setText("Preview ready. Add the polygon to the layer.")
+        self.status.setText(tr("Preview ready. Add the polygon to the layer."))
 
     def add_polygon(self):
         layer = self.project.mapLayer(self.layer_id) if self.layer_id else None
@@ -250,7 +252,7 @@ class PlacementPanel(QgsDockWidget):
             canvas_crs = self.canvas.mapSettings().destinationCrs()
             geometry = self.geometry(canvas_crs)
             if new_layer:
-                layer = QgsVectorLayer("MultiPolygon", "Text polygons", "memory")
+                layer = QgsVectorLayer("MultiPolygon", tr("Text polygons"), "memory")
                 layer.setCrs(canvas_crs)
                 if not layer.dataProvider().addAttributes([
                     QgsField("text", QMetaType.Type.QString),
@@ -262,23 +264,23 @@ class PlacementPanel(QgsDockWidget):
                     QgsField("italic", QMetaType.Type.Bool),
                     QgsField("tilt", QMetaType.Type.Double),
                 ]):
-                    raise ValueError("Could not create the text layer fields.")
+                    raise ValueError(tr("Could not create the text layer fields."))
                 layer.updateFields()
             feature = QgsFeature(layer.fields())
             feature.setGeometry(geometry)
             feature.setAttributes([
                 self.text.toPlainText(), self.font.currentFont().family(),
-                self.height_metres(), self.angle.value(), self.anchor.currentText(),
+                self.height_metres(), self.angle.value(), ANCHORS[self.anchor.currentIndex()],
                 self.bold.isChecked(), self.italic.isChecked(), self.tilt.value(),
             ])
             if layer.isEditable():
-                layer.beginEditCommand("Add text polygon")
+                layer.beginEditCommand(tr("Add text polygon"))
                 if not layer.addFeature(feature):
                     layer.destroyEditCommand()
-                    raise ValueError("Could not add the text polygon.")
+                    raise ValueError(tr("Could not add the text polygon."))
                 layer.endEditCommand()
             elif not layer.dataProvider().addFeatures([feature])[0]:
-                raise ValueError("Could not add the text polygon.")
+                raise ValueError(tr("Could not add the text polygon."))
             layer.updateExtents()
             if new_layer:
                 self.project.addMapLayer(layer)
@@ -286,7 +288,7 @@ class PlacementPanel(QgsDockWidget):
             layer.triggerRepaint()
             self.preview.reset(Qgis.GeometryType.Polygon)
             self.add_button.setEnabled(False)
-            self.status.setText("Polygon added. Export the temporary layer to save it.")
+            self.status.setText(tr("Polygon added. Export the temporary layer to save it."))
         except (ValueError, QgsCsException) as error:
             self.status.setText(str(error))
 

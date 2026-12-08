@@ -1,12 +1,14 @@
 [general]
 name=Text to Polygon
-version=0.2.2
+version=0.3.0
 qgisMinimumVersion=3.44
 qgisMaximumVersion=4.99
 description=Place editable font outlines on the map with a click or coordinates.
-about=Create polygon features from installed fonts with metre-based height, alignment, rotation, and a map preview.
+about=Create polygon features from installed fonts with meter-based height, alignment, rotation, and a map preview.
 author=Text to Polygon contributors
 email=
 category=Vector
 experimental=True
 icon=icon.png
+description[ja]=文字の輪郭を地図上に編集可能なポリゴンとして配置します。
+about[ja]=文字の高さ、回転、傾き、基準位置を設定できます。地図をクリックして配置するか、座標を入力します。

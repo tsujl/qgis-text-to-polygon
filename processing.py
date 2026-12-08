@@ -9,6 +9,7 @@ from qgis.core import (
 )
 
 from .geometry import font_outline, place_outline
+from .i18n import tr
 from .options import ANCHORS, CENTRE, ICON_PATH, METRES_PER_UNIT, default_font
 
 
@@ -17,7 +18,7 @@ class TextPolygonProvider(QgsProcessingProvider):
         return "texttopolygon"
 
     def name(self):
-        return "Text to Polygon"
+        return tr("Text to Polygon")
 
     def icon(self):
         return QIcon(ICON_PATH)
@@ -31,13 +32,13 @@ class TextPolygonAlgorithm(QgsProcessingAlgorithm):
         return "placetext"
 
     def displayName(self):
-        return "Place text as polygons"
+        return tr("Place text as polygons")
 
     def icon(self):
         return QIcon(ICON_PATH)
 
     def shortHelpString(self):
-        return (
+        return tr(
             "Convert text into a polygon feature at a point. Pick the point on the "
             "map or enter coordinates with a CRS. Height is measured before rotation. "
             "Positive rotation is counterclockwise from local east. Positive tilt "
@@ -48,21 +49,21 @@ class TextPolygonAlgorithm(QgsProcessingAlgorithm):
         return TextPolygonAlgorithm()
 
     def initAlgorithm(self, configuration=None):
-        self.addParameter(QgsProcessingParameterString("TEXT", "Text", multiLine=True))
-        self.addParameter(QgsProcessingParameterPoint("POINT", "Placement point"))
-        self.addParameter(QgsProcessingParameterString("FONT", "Font family", optional=True))
+        self.addParameter(QgsProcessingParameterString("TEXT", tr("Text"), multiLine=True))
+        self.addParameter(QgsProcessingParameterPoint("POINT", tr("Placement point")))
+        self.addParameter(QgsProcessingParameterString("FONT", tr("Font family"), optional=True))
         self.addParameter(QgsProcessingParameterNumber(
-            "HEIGHT", "Text height", QgsProcessingParameterNumber.Double, 100, minValue=0
+            "HEIGHT", tr("Text height"), QgsProcessingParameterNumber.Double, 100, minValue=0
         ))
-        self.addParameter(QgsProcessingParameterEnum("UNIT", "Height unit", list(METRES_PER_UNIT), defaultValue=0))
-        self.addParameter(QgsProcessingParameterEnum("ANCHOR", "Anchor", list(ANCHORS), defaultValue=CENTRE))
+        self.addParameter(QgsProcessingParameterEnum("UNIT", tr("Height unit"), list(METRES_PER_UNIT), defaultValue=0))
+        self.addParameter(QgsProcessingParameterEnum("ANCHOR", tr("Anchor"), [tr(anchor) for anchor in ANCHORS], defaultValue=CENTRE))
         self.addParameter(QgsProcessingParameterNumber(
-            "ROTATION", "Rotation (degrees)", QgsProcessingParameterNumber.Double, 0, minValue=-360, maxValue=360
+            "ROTATION", tr("Rotation (degrees)"), QgsProcessingParameterNumber.Double, 0, minValue=-360, maxValue=360
         ))
         self.addParameter(QgsProcessingParameterNumber(
-            "TILT", "Tilt (degrees)", QgsProcessingParameterNumber.Double, 0, minValue=-60, maxValue=60
+            "TILT", tr("Tilt (degrees)"), QgsProcessingParameterNumber.Double, 0, minValue=-60, maxValue=60
         ))
-        self.addParameter(QgsProcessingParameterFeatureSink("OUTPUT", "Text polygons"))
+        self.addParameter(QgsProcessingParameterFeatureSink("OUTPUT", tr("Text polygons")))
 
     def processAlgorithm(self, parameters, context, feedback):
         text = self.parameterAsString(parameters, "TEXT", context)

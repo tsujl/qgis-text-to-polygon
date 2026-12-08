@@ -8,6 +8,9 @@ from qgis.core import (
 )
 
 
+from .i18n import tr
+
+
 def font_outline(text, font):
     """Return the filled outline in font pixels, including interior rings."""
     font = QFont(font)
@@ -40,10 +43,10 @@ def font_outline(text, font):
         if flat_path.contains(QPointF(sample.x(), -sample.y())):
             filled.append(face)
     if not filled:
-        raise ValueError("The text has no drawable font outlines.")
+        raise ValueError(tr("The text has no drawable font outlines."))
     outline = QgsGeometry.unaryUnion(filled)
     if outline.isEmpty() or not outline.isGeosValid():
-        raise ValueError("Could not construct a valid font outline.")
+        raise ValueError(tr("Could not construct a valid font outline."))
     outline.convertToMultiType()
     return outline
 
@@ -51,26 +54,26 @@ def font_outline(text, font):
 def place_outline(outline, origin, source_crs, target_crs, height, angle, anchor,
                   tilt=0, transform_context=None):
     if not isfinite(height) or height <= 0:
-        raise ValueError("Text height must be positive.")
+        raise ValueError(tr("Text height must be positive."))
     if not isfinite(angle) or not -60 <= tilt <= 60:
-        raise ValueError("Enter a finite rotation and a tilt between −60° and 60°.")
+        raise ValueError(tr("Enter a finite rotation and a tilt between −60° and 60°."))
     if not source_crs.isValid() or not target_crs.isValid():
-        raise ValueError("Select a valid coordinate system.")
+        raise ValueError(tr("Select a valid coordinate system."))
     if transform_context is None:
         transform_context = QgsProject.instance().transformContext()
     wgs84 = QgsCoordinateReferenceSystem("EPSG:4326")
     if source_crs.isGeographic() and not (-180 <= origin.x() <= 180 and
                                           -90 <= origin.y() <= 90):
-        raise ValueError("Enter longitude between −180 and 180 and latitude between −90 and 90.")
+        raise ValueError(tr("Enter longitude between −180 and 180 and latitude between −90 and 90."))
     lon_lat = QgsCoordinateTransform(source_crs, wgs84, transform_context).transform(origin)
     if not all(isfinite(value) for value in (lon_lat.x(), lon_lat.y())):
-        raise ValueError("The origin is outside the coordinate system.")
+        raise ValueError(tr("The origin is outside the coordinate system."))
     local_crs = QgsCoordinateReferenceSystem()
     if not local_crs.createFromProj(
         f"+proj=aeqd +lat_0={lon_lat.y():.14f} +lon_0={lon_lat.x():.14f} "
         "+datum=WGS84 +units=m +type=crs"
     ):
-        raise ValueError("Could not create a local metre-based coordinate system.")
+        raise ValueError(tr("Could not create a local meter-based coordinate system."))
 
     bounds = outline.boundingBox()
     x0 = [bounds.xMinimum(), bounds.center().x(), bounds.xMaximum()][anchor % 3]
@@ -96,7 +99,7 @@ def place_outline(outline, origin, source_crs, target_crs, height, angle, anchor
     geometry = QgsGeometry.fromMultiPolygonXY(polygons)
     geometry.transform(QgsCoordinateTransform(local_crs, target_crs, transform_context))
     if target_crs.isGeographic() and geometry.boundingBox().width() >= 180:
-        raise ValueError("The text crosses the longitude seam. Use a projected map CRS centered near the origin.")
+        raise ValueError(tr("The text crosses the longitude seam. Use a projected CRS centered near the origin."))
     if geometry.isEmpty() or not geometry.isGeosValid():
-        raise ValueError("The text does not form a valid polygon in the map CRS at this location.")
+        raise ValueError(tr("The text does not form a valid polygon in the map CRS at this location."))
     return geometry

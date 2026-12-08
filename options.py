@@ -6,11 +6,11 @@ from qgis.PyQt.QtGui import QFont, QFontInfo
 ICON_PATH = str(Path(__file__).with_name("icon.png"))
 
 ANCHORS = (
-    "Top left", "Top centre", "Top right",
-    "Middle left", "Centre", "Middle right",
-    "Bottom left", "Bottom centre", "Bottom right",
+    "Top left", "Top center", "Top right",
+    "Middle left", "Center", "Middle right",
+    "Bottom left", "Bottom center", "Bottom right",
 )
-CENTRE = ANCHORS.index("Centre")
+CENTRE = ANCHORS.index("Center")
 
 METRES_PER_UNIT = {
     "m": 1.0,
