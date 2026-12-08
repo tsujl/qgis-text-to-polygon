@@ -5,6 +5,10 @@
 ## Overview
 
 Convert text outlines into editable polygons in QGIS.
+![Greetings placed on a map in QGIS](demo.jpg)
+
+Basemap · [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+
 
 ## Features
 

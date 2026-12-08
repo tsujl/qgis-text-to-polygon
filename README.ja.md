@@ -5,6 +5,10 @@
 ## 概要
 
 文字の輪郭を、QGISで編集できるポリゴンに変換します。
+![QGISで地図上に挨拶の文字を配置した例](demo.jpg)
+
+背景地図 · [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+
 
 ## 主な機能
 

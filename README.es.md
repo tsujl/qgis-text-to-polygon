@@ -5,6 +5,10 @@
 ## Descripción
 
 Convierte los contornos del texto en polígonos editables en QGIS.
+![Saludos colocados sobre el mapa en QGIS](demo.jpg)
+
+Mapa base · [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+
 
 ## Funciones
 

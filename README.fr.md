@@ -5,6 +5,10 @@
 ## Présentation
 
 Transformez les contours du texte en polygones modifiables dans QGIS.
+![Salutations placées sur la carte dans QGIS](demo.jpg)
+
+Fond de carte · [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+
 
 ## Fonctions
 

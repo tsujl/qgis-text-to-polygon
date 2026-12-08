@@ -5,6 +5,10 @@
 ## Überblick
 
 Wandeln Sie Schriftkonturen in bearbeitbare Polygone in QGIS um.
+![Auf der Karte platzierte Grußformeln in QGIS](demo.jpg)
+
+Grundkarte · [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+
 
 ## Funktionen
 
