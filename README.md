@@ -25,3 +25,7 @@ Requires QGIS 3.44 or later.
 1. [Download the v1.0.0 ZIP](https://github.com/tsujl/qgis-text-to-polygon/releases/download/v1.0.0/text-to-polygon-v1.0.0.zip).
 2. In QGIS, choose **Plugins → Manage and Install Plugins → Install from ZIP** and select the ZIP.
 3. Click the plugin’s toolbar icon. To save the result, export the temporary layer to a GeoPackage or another vector format.
+
+## License
+
+Text to Polygon is licensed under the GNU General Public License, version 2 or any later version (GPL-2.0-or-later). See [LICENSE](LICENSE).
