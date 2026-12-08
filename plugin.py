@@ -14,7 +14,7 @@ from qgis.core import (
 from qgis.gui import QgsDockWidget, QgsMapToolEmitPoint, QgsProjectionSelectionWidget, QgsRubberBand
 
 from .geometry import font_outline, place_outline
-from .options import ANCHORS, CENTRE, GREETINGS, ICON_PATH, METRES_PER_UNIT
+from .options import ANCHORS, CENTRE, GREETINGS, ICON_PATH, METRES_PER_UNIT, default_font
 from .processing import TextPolygonProvider
 
 
@@ -86,6 +86,7 @@ class PlacementPanel(QgsDockWidget):
         self.text.setMaximumHeight(96)
         form.addRow("Text", self.text)
         self.font = QFontComboBox()
+        self.font.setCurrentFont(default_font())
         form.addRow("Font", self.font)
         self.bold = QCheckBox("Bold")
         self.italic = QCheckBox("Italic")

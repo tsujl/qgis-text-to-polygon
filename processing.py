@@ -9,7 +9,7 @@ from qgis.core import (
 )
 
 from .geometry import font_outline, place_outline
-from .options import ANCHORS, CENTRE, ICON_PATH, METRES_PER_UNIT
+from .options import ANCHORS, CENTRE, ICON_PATH, METRES_PER_UNIT, default_font
 
 
 class TextPolygonProvider(QgsProcessingProvider):
@@ -66,10 +66,8 @@ class TextPolygonAlgorithm(QgsProcessingAlgorithm):
 
     def processAlgorithm(self, parameters, context, feedback):
         text = self.parameterAsString(parameters, "TEXT", context)
-        font = QFont()
         family = self.parameterAsString(parameters, "FONT", context).strip()
-        if family:
-            font.setFamily(family)
+        font = QFont(family) if family else default_font()
         crs = self.parameterAsPointCrs(parameters, "POINT", context)
         point = self.parameterAsPoint(parameters, "POINT", context)
         unit = list(METRES_PER_UNIT)[self.parameterAsEnum(parameters, "UNIT", context)]

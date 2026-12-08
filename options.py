@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from qgis.PyQt.QtGui import QFont, QFontInfo
+
 
 ICON_PATH = str(Path(__file__).with_name("icon.png"))
 
@@ -32,3 +34,15 @@ GREETINGS = (
     "שלום", "مرحبًا", "درود", "ہیلو", "नमस्ते", "নমস্কার",
     "வணக்கம்", "నమస్కారం", "สวัสดี", "Xin chào", "Kumusta", "Habari",
 )
+
+
+def default_font():
+    """Prefer installed sans-serif fonts with consistent cross-platform metrics."""
+    for family in ("Arial", "Liberation Sans", "DejaVu Sans"):
+        font = QFont(family)
+        if QFontInfo(font).family().casefold() == family.casefold():
+            return font
+
+    font = QFont()
+    font.setStyleHint(QFont.StyleHint.SansSerif)
+    return QFont(QFontInfo(font).family())

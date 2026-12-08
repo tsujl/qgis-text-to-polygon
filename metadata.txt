@@ -1,6 +1,6 @@
 [general]
 name=Text to Polygon
-version=0.2.1
+version=0.2.2
 qgisMinimumVersion=3.44
 qgisMaximumVersion=4.99
 description=Place editable font outlines on the map with a click or coordinates.
