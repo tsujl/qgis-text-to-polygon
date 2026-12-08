@@ -4,26 +4,20 @@
 
 ## Descripción
 
-Coloca texto en el mapa y convierte los contornos de las letras en polígonos editables. Por ejemplo, puedes colocar «Sendai» con una altura de 100 metros sobre el terreno y editar sus vértices en QGIS.
+Convierte los contornos del texto en polígonos editables en QGIS.
 
-## Funciones principales
+## Funciones
 
-- Marca un punto en el mapa o introduce sus coordenadas en el SRC que elijas.
-- Usa las fuentes instaladas en tu equipo, con negrita, cursiva y varias líneas de texto.
-- Define la altura en metros, elige uno de nueve puntos de anclaje y gira el texto. La vista previa azul muestra el resultado.
+- Coloca texto con un clic en el mapa o mediante coordenadas.
+- Define la fuente, la altura y sus unidades, el anclaje, la rotación y la inclinación.
+- Previsualiza el resultado o ejecuta la herramienta desde la caja de herramientas de procesos.
+
+La interfaz sigue el idioma de QGIS. Está disponible en inglés estadounidense, japonés, español, francés y alemán.
 
 ## Instalación
 
-1. En GitHub, selecciona **Code → Download ZIP**.
-2. En QGIS, abre **Complementos → Administrar e instalar complementos → Instalar a partir de ZIP** y selecciona el archivo descargado sin descomprimirlo.
-3. Abre **Vectorial → Text to Polygon → Text to Polygon**.
+Requiere QGIS 3.44 o posterior.
 
-También puedes abrir el panel desde **Complementos → Text to Polygon → Text to Polygon**. En la **Caja de herramientas de procesos**, busca **Place text as polygons**.
-
-El anclaje inicial es el centro. Puedes elegir m, km, cm, mm, ft, yd, mi o in como unidad de altura. **Tilt** inclina el texto lateralmente antes de girarlo. Al abrir el panel, el campo vacío muestra un saludo de entre 50 idiomas.
-
-## Uso y notas
-
-Escribe el texto, colócalo y pulsa **Add polygon**. El resultado se añade a la capa temporal **Text polygons**. Para conservarlo, haz clic derecho en la capa y elige **Exportar → Guardar objetos como…**. Puedes usar GeoPackage u otro formato vectorial.
-
-La altura se mide sobre los contornos visibles de todas las líneas antes de la rotación. La escala del mapa no cambia el tamaño sobre el terreno. Los ángulos positivos giran en sentido antihorario desde el este geográfico local. En EPSG:4326, X es la longitud e Y es la latitud. Si el texto cruza la discontinuidad de longitud, usa un SRC de mapa centrado cerca del punto de colocación.
+1. [Descarga el ZIP de la versión 1.0.0](https://github.com/tsujl/qgis-text-to-polygon/releases/download/v1.0.0/text-to-polygon-v1.0.0.zip).
+2. En QGIS, abre **Complementos → Administrar e instalar complementos → Instalar a partir de ZIP** y selecciona el archivo.
+3. Pulsa el icono del complemento en la barra de herramientas. Para guardar el resultado, exporta la capa temporal a GeoPackage u otro formato vectorial.
